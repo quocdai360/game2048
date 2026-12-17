@@ -1,0 +1,3 @@
+gh workflow run "Build Android APK" --repo quocdai360/game2048
+gh run watch --repo quocdai360/game2048
+gh run download --repo quocdai360/game2048 -n game2048-apk
