@@ -53,7 +53,16 @@ jobs:
       - name: Export APK
         run: |
           mkdir -p build
-          godot --headless --verbose --export-debug "Android" build/game2048.apk
+          set +e
+          godot --headless --verbose --export-debug "Android" build/game2048.apk > godot.log 2>&1
+          code=$?
+          set -e
+          tail -n 60 godot.log
+          if [ $code -ne 0 ] || [ ! -f build/game2048.apk ]; then
+            MSG=$(grep -iE "error|fail|not found|invalid|missing|cannot|unable" godot.log | grep -v "^$" | head -n 25 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')
+            echo "::error title=Godot export failed (exit $code)::$MSG"
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
