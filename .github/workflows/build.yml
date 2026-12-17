@@ -59,7 +59,7 @@ jobs:
           set -e
           tail -n 60 godot.log
           if [ $code -ne 0 ] || [ ! -f build/game2048.apk ]; then
-            MSG=$(grep -iE "error|fail|not found|invalid|missing|cannot|unable" godot.log | grep -v "^$" | head -n 25 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')
+            MSG=$( { grep -iE -A8 "configuration errors" godot.log | head -n 25; grep -iE "error|fail|not found|invalid|missing|cannot|unable" godot.log | head -n 15; } | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')
             echo "::error title=Godot export failed (exit $code)::$MSG"
             exit 1
           fi
